@@ -24,4 +24,58 @@ We'll focus on the listing spec - run `rspec spec/models/listing_spec.rb ` to se
 
 ## Adding Some Validations
 
-1. 
+1. We can see we've got some passing tests and some failing. The first six failures all deal with making sure that a listing is invalid without certain properties. 
+2. *ASKQUESION* Why is it important to validate our data before we save it?
+  + We make sure all of our instances are sensible
+  + It avoids errors in the future. For example, having a listing without a neighborhood would cause an error if we called `listing.neighborhood.name`
+   *IFTHEYASK* But why can't we just validate this client-side by making these required fields on our form?
+  + Client-side validations are unreliable if used on their own.
+3. Demo validating the presence of an address with `validates :address, presence: true`. Run `rspec` again to see another passing test.
+4. When these validations fail, a new error will be added into an `errors` object associated with the Listing. *ASKQUESTION* - why is it important to store these errors?
+ + Helpful log for the programmer
+ + We can display them back to the user
+5. Let students know they may see `validates_presence_of :address`, but that it's deprecated and they shouldn't use it
+6. We can validate our other attributes for presence on a single line: `validates :address, :listing_type, :title, :description, :price, :neighborhood, presence: true`. This will check for presence of all of these attributes before saving to our database.
+
+## Callbacks
+
+1. Validations are an example of a callback - this check will run before save and prevent the object from being saved if it's not valid. 
+2. Callbacks, or hooks, let us hook into a certain moment in time to run methods. 
+3. *ASKQUESTION* What's an example of a callback method we've all used? HINT: it runs everytime you make a new object. YEP - `initialize` is a callback - it runs every time the `.new` method is called.
+4. When a new listing is created, the user who created it should have their `host` property updated to `true`. When do we want that to happen? After the listing is saved. Why after? Because then we know it's valid. 
+5. Callback methods like this should be private - we don't want to access this anywhere else in our application.
+
+```ruby
+
+after_save :update_host
+
+  private
+
+  def update_host
+    self.host.update(host: true)
+  end
+```
+
+6. We can hook into other moments in time as well. Before we destroy an object, we should change a host's status to `false` if they don'v have any more listings. 
+
+```ruby
+
+after_save :update_host
+after_destroy :remove_host
+
+  private
+
+  def update_host
+    self.host.update(host: true)
+  end
+
+  def remove_host
+    if self.host.listings.empty?
+      self.host.update(host: false)
+    end
+  end
+```
+
+
+
+
