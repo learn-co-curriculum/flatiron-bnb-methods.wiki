@@ -75,7 +75,31 @@ after_destroy :remove_host
     end
   end
 ```
+Point students to the [Callback Documentation](http://apidock.com/rails/ActiveRecord/Callbacks/) for more info. 
 
+## Instance Methods
 
+For the last test in the listing spec, we need to add a method called `average_review_rating` that returns the average rating for all of the reviews.
 
+1. *ASKQUESTION* - Why would we want to do this?
+  + It would be nice to include that information in our view, and having the method will read much nicer than writing out that logic elsewhere.
+ + "Fat Models/Skinny Controllers"
+
+2. *ASKQUESTION* Should this method be public or private?
+  + We want to access it in our views and controllers, so let's make it public. 
+
+3. The method just needs to return the average rating for all of the reviews. How you solve it is not as important as the concept of having this method, but here's a neat way to do it using [ActiveRecord Calculations](http://api.rubyonrails.org/classes/ActiveRecord/Calculations.html). 
+
+```ruby
+  def average_review_rating
+    reviews.average(:rating)
+  end
+```
+
+All of the listing specs are now passing - awesome! 
+
+## BONUS
+
++ If there's extra time - demo the complex associations you can setup in the User model. 
++ POTENTIAL RABBIT HOLE: the method `city_openings` was surprisingly complicated to implement. 
 
